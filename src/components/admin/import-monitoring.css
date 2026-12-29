@@ -1,0 +1,25 @@
+.imports-queue-table {
+  width: 100%;
+  margin-block: 12px;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+.imports-queue-table :is(th, td) {
+  padding: 7px 0 7px 10px;
+  border-bottom: 1px solid #41495a;
+  text-align: end;
+}
+.imports-queue-table th:first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.imports-warning {
+  margin-top: 8px;
+  color: #ffdb94;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.imports-state[data-state="warning"] {
+  color: #ffdb94;
+  background: #514128;
+}

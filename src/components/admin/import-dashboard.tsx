@@ -2,6 +2,7 @@ import { ClerkProvider, SignIn, UserButton, useAuth } from "@clerk/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
 import { Wordmark } from "../landing/landing-page";
+import ImportMonitoring, { type MonitoringSnapshot } from "./import-monitoring";
 import "./import-dashboard.css";
 
 const dashboardPath = "/admin/imports";
@@ -16,31 +17,12 @@ const checkpointTime = new Intl.DateTimeFormat(undefined, {
 });
 const queryClient = new QueryClient();
 
-type Progress = {
-  exportDate?: string;
-  processedLines: number;
-  queued: number;
-  complete: boolean;
-  changesThrough?: string;
-  activeStart?: string;
-  activeEnd?: string;
-  updatedAt: number;
-  error?: string;
-};
-
 type Activity = { start: number; titles: number };
 
-type Snapshot = {
+type Snapshot = MonitoringSnapshot & {
   movieTitles: number;
   tvTitles: number;
   titlesSyncedLastFiveMinutes: number;
-  tmdbRequestsPerSecond: number;
-  highPriorityQueueSize: number;
-  lowPriorityQueueSize: number;
-  retryQueueSize: number;
-  failedQueueSize: number;
-  jobs: Record<string, Progress | undefined>;
-  jobsWithLeases: string[];
   activity?: Activity[];
 };
 
@@ -86,52 +68,6 @@ function ActivityChart({ activity }: { activity?: Activity[] }) {
   );
 }
 
-function Queues({ snapshot }: { snapshot: Snapshot }) {
-  const queues = [
-    ["High priority", snapshot.highPriorityQueueSize],
-    ["Low priority", snapshot.lowPriorityQueueSize],
-    ["Retry", snapshot.retryQueueSize],
-    ["Failed", snapshot.failedQueueSize],
-  ] as const;
-  const max = Math.max(1, ...queues.map(([, count]) => count));
-  return <div className="imports-queues">{queues.map(([name, count]) =>
-    <div className="imports-queue" key={name}>
-      <div><span>{name}</span><strong>{number.format(count)}</strong></div>
-      <span className="imports-queue-track" aria-hidden="true">
-        <span data-failed={name === "Failed"} style={{ width: `${100 * count / max}%` }} />
-      </span>
-    </div>
-  )}</div>;
-}
-
-function Job({ snapshot, id, title, counts = true }: {
-  snapshot: Snapshot; id: string; title: string; counts?: boolean;
-}) {
-  const job = snapshot.jobs[id];
-  const active = snapshot.jobsWithLeases.includes(id);
-  const changesQueued = id === "changes" && job?.changesThrough && !job.activeStart;
-  const state = active ? "In progress" : job?.error ? "Interrupted" :
-    changesQueued ? "Window queued" : job?.complete ? "Queueing complete" :
-    job?.updatedAt ? "Waiting to resume" : "No recorded run";
-  const date = job?.exportDate ? `Export ${job.exportDate}` :
-    job?.activeStart ? `${job.activeStart} to ${job.activeEnd}` :
-    job?.changesThrough ? `Changes through ${job.changesThrough}` : "";
-  return <article className="imports-job">
-    <div className="imports-job-head">
-      <h3>{title}</h3>
-      <span className="imports-state" data-state={active ? "active" : job?.error ? "error" : "idle"}>{state}</span>
-    </div>
-    {job && Boolean(job.updatedAt) && <>
-      {counts && <dl className="imports-job-counts">
-        <div><dt>Rows read</dt><dd>{number.format(job.processedLines)}</dd></div>
-        <div><dt>Titles queued</dt><dd>{number.format(job.queued)}</dd></div>
-      </dl>}
-      <p className="imports-muted">{date && <>{date}<br /></>}Checkpoint {checkpointTime.format(job.updatedAt)}</p>
-    </>}
-    {job?.error && <p className="imports-error">{job.error}</p>}
-  </article>;
-}
-
 function SignedInDashboard({ sessionId }: { sessionId: string }) {
   const { getToken } = useAuth();
   const query = useQuery({
@@ -169,41 +105,18 @@ function SignedInDashboard({ sessionId }: { sessionId: string }) {
     {snapshot && <>
       <dl className="imports-metrics">
         {[
-          ["Catalogue titles", snapshot.movieTitles + snapshot.tvTitles],
+          ["Persisted catalogue titles", snapshot.movieTitles + snapshot.tvTitles],
           ["Movies", snapshot.movieTitles],
           ["TV shows", snapshot.tvTitles],
           ["Synced in last 5 min", snapshot.titlesSyncedLastFiveMinutes],
         ].map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{number.format(Number(count))}</dd></div>)}
       </dl>
-      <div className="imports-grid">
-        <section className="imports-panel" aria-labelledby="activity-title">
-          <h2 id="activity-title">Sync activity</h2>
-          <p className="imports-muted">Latest successful sync for each title, including refreshes.</p>
-          <ActivityChart activity={snapshot.activity} />
-        </section>
-        <section className="imports-panel" aria-labelledby="queue-title">
-          <h2 id="queue-title">Queue depth</h2>
-          <p className="imports-muted">Messages ready now. In-flight messages are excluded.</p>
-          <Queues snapshot={snapshot} />
-          <p className="imports-muted imports-budget">TMDB budget: {snapshot.tmdbRequestsPerSecond} requests per second</p>
-        </section>
-      </div>
-      <section className="imports-panel" aria-labelledby="jobs-title">
-        <h2 id="jobs-title">Latest exports</h2>
-        <p className="imports-muted">Workers can still be saving titles after queueing completes.</p>
-        <div className="imports-jobs">
-          <Job snapshot={snapshot} id="export-MOVIE" title="Movies" />
-          <Job snapshot={snapshot} id="export-TV_SHOW" title="TV shows" />
-        </div>
+      <section className="imports-panel" aria-labelledby="activity-title">
+        <h2 id="activity-title">Sync activity</h2>
+        <p className="imports-muted">Latest successful sync for each title, including refreshes.</p>
+        <ActivityChart activity={snapshot.activity} />
       </section>
-      <details className="imports-panel imports-maintenance">
-        <summary>Maintenance jobs</summary>
-        <div className="imports-jobs">
-          <Job snapshot={snapshot} id="changes" title="TMDB changes" counts={false} />
-          <Job snapshot={snapshot} id="refresh-MOVIE" title="Movie detail refresh" />
-          <Job snapshot={snapshot} id="refresh-TV_SHOW" title="TV detail refresh" />
-        </div>
-      </details>
+      <ImportMonitoring snapshot={snapshot} />
     </>}
   </>;
 }
