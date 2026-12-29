@@ -2,6 +2,7 @@ import { ClerkProvider, SignIn, UserButton, useAuth } from "@clerk/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
 import { Wordmark } from "../landing/landing-page";
+import { ArchiveCacheUsage, ExportArchive, type ArchiveCache } from "./export-archive";
 import "./import-dashboard.css";
 
 const dashboardPath = "/admin/imports";
@@ -18,6 +19,7 @@ const queryClient = new QueryClient();
 
 type Progress = {
   exportDate?: string;
+  archiveOrigin?: "CACHE" | "DOWNLOAD";
   processedLines: number;
   queued: number;
   complete: boolean;
@@ -42,6 +44,7 @@ type Snapshot = {
   jobs: Record<string, Progress | undefined>;
   jobsWithLeases: string[];
   activity?: Activity[];
+  exportCache?: ArchiveCache | null;
 };
 
 class AccessError extends Error {}
@@ -128,6 +131,8 @@ function Job({ snapshot, id, title, counts = true }: {
       </dl>}
       <p className="imports-muted">{date && <>{date}<br /></>}Checkpoint {checkpointTime.format(job.updatedAt)}</p>
     </>}
+    {job?.exportDate && <ExportArchive cache={snapshot.exportCache}
+      type={id.slice(id.indexOf("-") + 1)} date={job.exportDate} origin={job.archiveOrigin} />}
     {job?.error && <p className="imports-error">{job.error}</p>}
   </article>;
 }
@@ -191,6 +196,7 @@ function SignedInDashboard({ sessionId }: { sessionId: string }) {
       <section className="imports-panel" aria-labelledby="jobs-title">
         <h2 id="jobs-title">Latest exports</h2>
         <p className="imports-muted">Workers can still be saving titles after queueing completes.</p>
+        <ArchiveCacheUsage cache={snapshot.exportCache} />
         <div className="imports-jobs">
           <Job snapshot={snapshot} id="export-MOVIE" title="Movies" />
           <Job snapshot={snapshot} id="export-TV_SHOW" title="TV shows" />
