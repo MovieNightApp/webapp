@@ -4,6 +4,7 @@ import { RotateCw } from "lucide-react";
 import { CatalogueBackupCard } from "./catalogue-backup-card";
 import { Wordmark } from "../landing/landing-page";
 import { ArchiveCacheUsage, ExportArchive, type ArchiveCache } from "./export-archive";
+import { PrioritySeedPanel, type PrioritySeedStatus } from "./priority-seed-panel";
 import "./import-dashboard.css";
 
 const dashboardPath = "/admin/imports";
@@ -46,6 +47,7 @@ type Snapshot = {
   jobsWithLeases: string[];
   activity?: Activity[];
   exportCache?: ArchiveCache | null;
+  prioritySeed?: PrioritySeedStatus | null;
 };
 
 class AccessError extends Error {}
@@ -194,6 +196,7 @@ function SignedInDashboard({ sessionId }: { sessionId: string }) {
           <p className="imports-muted imports-budget">TMDB budget: {snapshot.tmdbRequestsPerSecond} requests per second</p>
         </section>
       </div>
+      <PrioritySeedPanel status={snapshot.prioritySeed} />
       <section className="imports-panel" aria-labelledby="jobs-title">
         <h2 id="jobs-title">Latest exports</h2>
         <p className="imports-muted">Workers can still be saving titles after queueing completes.</p>
