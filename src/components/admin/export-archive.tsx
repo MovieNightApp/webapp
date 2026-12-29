@@ -4,6 +4,7 @@ type Archive = {
   sizeBytes: number;
   downloadedAt: string;
   activeReaders: number;
+  inUse?: boolean;
 };
 
 export type ArchiveCache = {
@@ -50,7 +51,7 @@ export function ExportArchive({ cache, type, date, origin }: {
   return <div className="imports-muted">
     {cache && (archive ? <p>
       Archive available · {formatBytes(archive.sizeBytes)} · {formatAge(archive.downloadedAt, cache.observedAt)}
-      {archive.activeReaders > 0 && " · In use"}
+      {(archive.inUse ?? archive.activeReaders > 0) && " · In use"}
     </p> : <p>Archive unavailable locally</p>)}
     {source && <p>Last opened · {source}</p>}
   </div>;
