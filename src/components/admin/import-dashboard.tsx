@@ -1,6 +1,7 @@
 import { ClerkProvider, SignIn, UserButton, useAuth } from "@clerk/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
+import { CatalogueBackupCard } from "./catalogue-backup-card";
 import { Wordmark } from "../landing/landing-page";
 import "./import-dashboard.css";
 
@@ -158,7 +159,7 @@ function SignedInDashboard({ sessionId }: { sessionId: string }) {
       <p className="imports-muted">
         {snapshot ? `Updated ${checkpointTime.format(query.dataUpdatedAt)} · refreshes every 30 seconds` : "Live TMDB catalogue status"}
       </p>
-      <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching}>
+      <button type="button" onClick={() => void queryClient.invalidateQueries({ queryKey: ["catalogue-imports", sessionId] })} disabled={query.isFetching}>
         <RotateCw size={15} aria-hidden="true" />Refresh
       </button>
     </div>
@@ -205,6 +206,7 @@ function SignedInDashboard({ sessionId }: { sessionId: string }) {
         </div>
       </details>
     </>}
+    {!(query.error instanceof AccessError) && <CatalogueBackupCard api={api} sessionId={sessionId} />}
   </>;
 }
 
