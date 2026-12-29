@@ -81,7 +81,7 @@ export function PrioritySeedPanel({ status }: { status?: PrioritySeedStatus | nu
           <div>
             <h3>Activity</h3>
             <dl className="priority-seed-counts">
-              <div><dt>Priority titles synced in last 5 min</dt><dd>{number.format(status.savedLastFiveMinutes)}</dd></div>
+              <div><dt>Seed candidates synced in last 5 min</dt><dd>{number.format(status.savedLastFiveMinutes)}</dd></div>
               <div><dt>Ready in priority queue</dt><dd>{number.format(status.ready)}</dd></div>
               <div><dt>Waiting to retry</dt><dd>{number.format(status.retrying)}</dd></div>
             </dl>

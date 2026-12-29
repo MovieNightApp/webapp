@@ -93,6 +93,7 @@ function QueueTable({ snapshot }: { snapshot: MonitoringSnapshot }) {
     ["Failed", snapshot.queueDepths?.failed ?? { ready: snapshot.failedQueueSize }],
   ];
   const failed = rows[3][1];
+  const maxReady = Math.max(1, ...rows.map(([, depth]) => depth.ready));
   return <section className="imports-panel" aria-labelledby="queue-title">
     <h2 id="queue-title">RabbitMQ queues</h2>
     <table className="imports-queue-table">
@@ -101,7 +102,12 @@ function QueueTable({ snapshot }: { snapshot: MonitoringSnapshot }) {
       </tr></thead>
       <tbody>{rows.map(([name, depth]) => <tr key={name}>
         <th scope="row">{name}</th>
-        <td>{number.format(depth.ready)}</td>
+        <td>
+          {number.format(depth.ready)}
+          <span className="imports-ready-track" aria-hidden="true">
+            <span data-failed={name === "Failed"} style={{ width: `${100 * depth.ready / maxReady}%` }} />
+          </span>
+        </td>
         <td>{depth.inFlight == null ? "Unavailable" : number.format(depth.inFlight)}</td>
       </tr>)}</tbody>
     </table>
