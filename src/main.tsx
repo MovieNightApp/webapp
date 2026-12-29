@@ -13,10 +13,15 @@ const legalKind =
 
 // The public page needs neither authentication nor the legacy web-app dependencies.
 const AppClient = lazy(() => import("./app-client"));
+const ImportDashboard = lazy(() => import("./components/admin/import-dashboard"));
 ReactDOM.createRoot(document.getElementById("root")!).render(
 	<StrictMode>
 		{publicPath === "/" ? (
 			<LandingPage />
+		) : publicPath === "/admin/imports" ? (
+			<Suspense fallback={<p role="status">Loading catalogue imports…</p>}>
+				<ImportDashboard />
+			</Suspense>
 		) : legalKind ? (
 			<LegalPage kind={legalKind} />
 		) : (

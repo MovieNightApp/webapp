@@ -1,0 +1,53 @@
+.imports-page { min-height: 100vh; }
+.imports-main { padding-block: clamp(24px, 5vw, 56px) 40px; }
+.imports-main h1 { font-size: clamp(2.2rem, 5vw, 3.9rem); font-weight: 900; letter-spacing: -.045em; line-height: 1.05; }
+.imports-main h2 { font-size: 1.25rem; font-weight: 900; }
+.imports-main h3 { font-weight: 900; }
+.imports-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 24px; }
+.imports-tools button { display: inline-flex; align-items: center; gap: 7px; background: var(--mn-surface); border: 1px solid #586274; border-radius: 8px; color: inherit; padding: 8px 12px; }
+.imports-login { display: grid; gap: 1rem; justify-items: start; margin-top: 1.5rem; }
+.imports-muted, .imports-chart figcaption { color: var(--mn-muted); font-size: .88rem; line-height: 1.5; }
+.imports-error { color: #ffadaa; margin-block: 8px; overflow-wrap: anywhere; }
+.imports-metrics { display: grid; grid-template-columns: repeat(4,1fr); border-radius: 14px; background: #272e3d; border: 1px solid #424b5c; margin-bottom: 18px; }
+.imports-metrics > div { padding: 15px 20px; border-inline-end: 1px solid #424b5c; }
+.imports-metrics > div:last-child { border: 0; }
+.imports-metrics dt, .imports-job-counts dt { color: var(--mn-muted); font-size: .83rem; }
+.imports-metrics dd { font-size: clamp(1.4rem, 3vw, 2.3rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+.imports-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; }
+.imports-panel { background: #222731; border: 1px solid #3e4757; border-radius: 14px; padding: clamp(14px, 3vw, 22px); margin-bottom: 18px; min-width: 0; }
+.imports-panel > .imports-muted { margin-top: 4px; }
+.imports-chart { margin: 14px 0 0; }
+.imports-plot { display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: 146px auto; row-gap: 6px; margin-top: 10px; }
+.imports-axis { display: flex; flex-direction: column; justify-content: space-between; color: var(--mn-muted); font-size: .75rem; }
+.imports-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: clamp(3px, 1vw, 10px); padding: 0 5px; border-block: 1px solid #525e70; background: linear-gradient(transparent calc(50% - .5px), #525e70 50%, transparent calc(50% + .5px)); }
+.imports-bar { height: 100%; display: flex; align-items: end; }
+.imports-bar > span { width: 100%; border-radius: 3px 3px 0 0; background: var(--mn-mint); }
+.imports-time { grid-column: 2; display: flex; justify-content: space-between; gap: .25rem; color: var(--mn-muted); font-size: .75rem; }
+.imports-values { margin-top: 12px; font-size: .82rem; }
+.imports-values table { width: 100%; margin-top: 8px; }
+.imports-values :is(th, td) { padding: 3px 6px; text-align: left; font-variant-numeric: tabular-nums; }
+.imports-values :is(th, td):last-child { text-align: right; }
+.imports-values summary, .imports-maintenance summary { cursor: pointer; width: fit-content; }
+.imports-values summary:focus-visible, .imports-maintenance summary:focus-visible { outline: 2px solid var(--mn-lilac); outline-offset: 4px; }
+.imports-empty { margin-block: 18px; color: var(--mn-muted); }
+.imports-queues { display: grid; gap: 13px; margin-top: 16px; }
+.imports-queue > div { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.imports-queue-track { display: block; height: 7px; margin-top: 5px; border-radius: 3px; background: #3b4556; }
+.imports-queue-track > span { display: block; height: 100%; border-radius: inherit; background: var(--mn-lilac); }
+.imports-queue-track > span[data-failed="true"] { background: #ffadaa; }
+.imports-panel > .imports-budget { margin-top: 16px; }
+.imports-jobs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.imports-job { flex: 1 1 240px; min-width: 0; background: #292f3a; border: 1px solid #41495a; border-radius: 9px; padding: 13px; }
+.imports-job-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.imports-job-head + .imports-muted { margin-top: 8px; }
+.imports-job-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: 10px; }
+.imports-job-counts dd { font-variant-numeric: tabular-nums; font-weight: 900; }
+.imports-state { font-size: .73rem; background: #424b60; border-radius: 4px; padding: 3px 7px; }
+.imports-state[data-state="active"] { color: #b7f8e0; background: #294740; }
+.imports-state[data-state="error"] { color: #ffccc7; background: #633a40; }
+@media (max-width: 740px) {
+  .imports-grid { grid-template-columns: 1fr; gap: 0; }
+  .imports-metrics { grid-template-columns: 1fr 1fr; }
+  .imports-metrics > div:nth-child(2n) { border-inline-end: 0; }
+  .imports-metrics > div:nth-child(-n+2) { border-bottom: 1px solid #424b5c; }
+}

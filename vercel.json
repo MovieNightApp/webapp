@@ -1,4 +1,7 @@
 {
+  "headers": [
+    { "source": "/admin/imports", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ],
   "rewrites": [
     {
       "source": "/challenge",
