@@ -30,12 +30,6 @@
 .imports-values summary, .imports-maintenance summary { cursor: pointer; width: fit-content; }
 .imports-values summary:focus-visible, .imports-maintenance summary:focus-visible { outline: 2px solid var(--mn-lilac); outline-offset: 4px; }
 .imports-empty { margin-block: 18px; color: var(--mn-muted); }
-.imports-queues { display: grid; gap: 13px; margin-top: 16px; }
-.imports-queue > div { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.imports-queue-track { display: block; height: 7px; margin-top: 5px; border-radius: 3px; background: #3b4556; }
-.imports-queue-track > span { display: block; height: 100%; border-radius: inherit; background: var(--mn-lilac); }
-.imports-queue-track > span[data-failed="true"] { background: #ffadaa; }
-.imports-panel > .imports-budget { margin-top: 16px; }
 .imports-jobs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
 .imports-job { flex: 1 1 240px; min-width: 0; background: #292f3a; border: 1px solid #41495a; border-radius: 9px; padding: 13px; }
 .imports-job-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
