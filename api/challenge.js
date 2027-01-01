@@ -4,7 +4,7 @@ import {isIP} from 'node:net';
 export default async function handler(req, res) {
   const target = req.query?.target;
   const path = typeof req.query?.path === 'string' ? req.query.path : '';
-  const page = target === 'page' && (path === '' || /^[a-f0-9]{32}$/.test(path) || /^assets\/(app\.js|ticket\.js|style\.css|regular\.woff|display\.woff|share\.png)$/.test(path));
+  const page = target === 'page' && (path === '' || /^[a-f0-9]{32}$/.test(path) || /^assets\/(app\.js|ticket\.js|style\.css|regular\.woff|display\.woff|share\.(png|jpg)|invite-[a-f0-9]{32}\.jpg)$/.test(path));
   const data = target === 'data' && (path === '' || /^(films|countries|search|recover|events|[a-f0-9]{32}|[a-f0-9]{32}\/answers)$/.test(path));
   if ((!page && !data) || !['GET', 'POST', 'HEAD'].includes(req.method) || (page && req.method === 'POST')) { res.statusCode = 404; return res.end('Not found'); }
   const configured = process.env.MOVIENIGHT_BACKEND_URL?.trim() || 'https://api.movienightapp.co.uk';

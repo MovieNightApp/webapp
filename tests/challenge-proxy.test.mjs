@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import handler from '../api/challenge.js';
 function response() {return {statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v;},end(body){this.body=body;}};}
 test('proxy rejects arbitrary paths and oversized bodies before contacting the backend', async () => {
-  for(const query of [{target:'data',path:'../user'},{target:'page',path:'assets/../../.env'},{target:'data',path:'billing'}]) {
+  for(const query of [{target:'data',path:'../user'},{target:'page',path:'assets/invite-invalid.jpg'},{target:'page',path:'assets/../../.env'},{target:'data',path:'billing'}]) {
     const res=response();await handler({query,method:'GET',headers:{}},res);assert.equal(res.statusCode,404);
   }
   process.env.MOVIENIGHT_BACKEND_URL='https://api.example.test';
@@ -32,6 +32,8 @@ test('challenge pages, assets and data use the MovieNight API by default', async
   for (const [target, path, expected] of [
     ['page', '', '/challenge'],
     ['page', 'assets/app.js', '/challenge/assets/app.js'],
+    ['page', 'assets/share.jpg', '/challenge/assets/share.jpg'],
+    ['page', 'assets/invite-' + 'a'.repeat(32) + '.jpg', '/challenge/assets/invite-' + 'a'.repeat(32) + '.jpg'],
     ['data', 'films', '/api/challenges/films'],
   ]) {
     const res = response();
@@ -44,5 +46,5 @@ test('challenge pages, assets and data use the MovieNight API by default', async
   const res = response();
   await handler({query: {target: 'page'}, method: 'GET', headers: {}}, res);
   assert.equal(res.statusCode, 503);
-  assert.equal(fetch.mock.callCount(), 3);
+  assert.equal(fetch.mock.callCount(), 5);
 });
