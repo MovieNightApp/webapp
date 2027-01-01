@@ -20,3 +20,29 @@ test('proxy forwards only scoped credentials and marks private responses no-stor
     assert.equal(seen.url,'https://api.example.test/api/challenges/recover');assert.equal(seen.init.headers.Authorization,undefined);assert.equal(seen.init.headers.cookie,undefined);assert.equal(seen.init.headers['X-Challenge-Token'],'scoped');assert.equal(res.headers['Cache-Control'],'no-store');
   } finally {globalThis.fetch=original;delete process.env.MOVIENIGHT_BACKEND_URL;}
 });
+
+test('challenge pages, assets and data use the MovieNight API by default', async (t) => {
+  const previous = process.env.MOVIENIGHT_BACKEND_URL;
+  t.after(() => {
+    if (previous === undefined) delete process.env.MOVIENIGHT_BACKEND_URL;
+    else process.env.MOVIENIGHT_BACKEND_URL = previous;
+  });
+  delete process.env.MOVIENIGHT_BACKEND_URL;
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('ok'));
+  for (const [target, path, expected] of [
+    ['page', '', '/challenge'],
+    ['page', 'assets/app.js', '/challenge/assets/app.js'],
+    ['data', 'films', '/api/challenges/films'],
+  ]) {
+    const res = response();
+    await handler({query: {target, path}, method: 'GET', headers: {}}, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(fetch.mock.calls.at(-1).arguments[0], 'https://api.movienightapp.co.uk' + expected);
+  }
+
+  process.env.MOVIENIGHT_BACKEND_URL = 'http://api.example.test';
+  const res = response();
+  await handler({query: {target: 'page'}, method: 'GET', headers: {}}, res);
+  assert.equal(res.statusCode, 503);
+  assert.equal(fetch.mock.callCount(), 3);
+});
