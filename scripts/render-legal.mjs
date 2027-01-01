@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const policies = JSON.parse(await readFile('src/components/legal/policies.json', 'utf8'));
 const shell = await readFile('dist/index.html', 'utf8');
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const brand = '<a class="mn-wordmark" href="/" aria-label="MovieNight home"><span class="mn-brand-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-4-1-4L3 7Z M4 11v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V11Z M7 6l3 4 M13 4l3 4"/></svg></span>MovieNight<span class="mn-wordmark-dot">.</span></a>';
+const brand = '<a class="mn-wordmark" href="/" aria-label="MovieNight home"><img class="mn-brand-icon" src="/logo.webp" width="37" height="37" alt="">MovieNight<span class="mn-wordmark-dot">.</span></a>';
 const navigation = kind => `<nav aria-label="Legal pages">${Object.entries(policies).map(([key, policy]) => `<a href="/${key}"${key === kind ? ' aria-current="page"' : ''}>${escape(policy.title)}</a>`).join('')}</nav>`;
 for (const [kind, policy] of Object.entries(policies)) {
   let head = shell.slice(shell.indexOf('<head>') + 6, shell.indexOf('</head>'))
