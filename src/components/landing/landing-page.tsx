@@ -1,7 +1,6 @@
 import {
 	ArrowUpRight,
 	Check,
-	Clapperboard,
 	Heart,
 	Play,
 	RotateCcw,
@@ -36,9 +35,7 @@ const films = [
 export function Wordmark() {
 	return (
 		<a className="mn-wordmark" href="/" aria-label="MovieNight home">
-			<span className="mn-brand-icon">
-				<Clapperboard size={23} aria-hidden="true" />
-			</span>
+			<img className="mn-brand-icon" src="/logo.webp" width="37" height="37" alt="" />
 			MovieNight<span className="mn-wordmark-dot">.</span>
 		</a>
 	);
